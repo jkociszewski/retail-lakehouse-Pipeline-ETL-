@@ -1,0 +1,21 @@
+name: Verify ETL
+on: [push, pull_request]
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '${{ matrix.python }}'
+      - run: python -m unittest discover -s tests -v
+      - run: python -m retail_etl.cli demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retail-reports-${{ matrix.python }}
+          path: |
+            output/reports/
+            output/last_run.json
